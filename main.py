@@ -31,24 +31,8 @@ from starlette.middleware.sessions import SessionMiddleware
 from auth import router as auth_router
 app.add_middleware(SessionMiddleware, secret_key=os.environ.get("SECRET_KEY") or os.urandom(24).hex())
 app.include_router(auth_router)
-
-import os
-from starlette.middleware.sessions import SessionMiddleware
-from auth import router as auth_router
-app.add_middleware(SessionMiddleware, secret_key=os.environ.get("SECRET_KEY") or os.urandom(24).hex())
-app.include_router(auth_router)
-
-import os
-from starlette.middleware.sessions import SessionMiddleware
-from auth import router as auth_router
-app.add_middleware(SessionMiddleware, secret_key=os.environ.get("SECRET_KEY") or os.urandom(24).hex())
-app.include_router(auth_router)
-
-import os
-from starlette.middleware.sessions import SessionMiddleware
-from auth import router as auth_router
-app.add_middleware(SessionMiddleware, secret_key=os.environ.get("SECRET_KEY") or os.urandom(24).hex())
-app.include_router(auth_router)
+from dashboard import router as dashboard_router
+app.include_router(dashboard_router)
 
 from fastapi.responses import FileResponse
 
