@@ -1,3 +1,4 @@
+from detection import record_failure
 import hashlib, hmac, os
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -34,6 +35,7 @@ def login(data: Credentials, request: Request):
             if hmac.compare_digest(attempt, saved):
                 request.session["user_id"] = user.id
                 return {"message": "Logged in"}
+    record_failure(request.client.host)
     raise HTTPException(401, "Wrong email or password")
 
 @router.post("/logout")

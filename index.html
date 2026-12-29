@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SENTINEL</title>
+<style>
+body { font-family: sans-serif; max-width: 320px; margin: 40px auto; }
+input, button { display: block; width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; }
+</style>
+<h1>SENTINEL</h1>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password (8+ characters)">
+<button onclick="send('/register')">Register</button>
+<button onclick="send('/login')">Log in</button>
+<button onclick="send('/logout')">Log out</button>
+<p id="msg"></p>
+<script>
+async function send(path) {
+  const res = await fetch(path, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({email: email.value, password: password.value})
+  });
+  const data = await res.json();
+  msg.textContent = typeof data.detail === "string" ? data.detail
+    : data.message || "Check your email and password (8+ characters)";
+}
+</script>
