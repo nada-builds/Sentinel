@@ -15,3 +15,16 @@ def test_fifth_failure_creates_one_incident():
     record_failure(ip)
     record_failure(ip)
     assert incidents(ip) == 1
+
+def test_third_denial_creates_one_incident():
+    from detection import record_denied
+    ip = str(uuid4())
+    def count():
+        with Session(engine) as db:
+            return db.query(Incident).filter_by(rule="access_denied " + ip).count()
+    record_denied(ip)
+    record_denied(ip)
+    assert count() == 0
+    record_denied(ip)
+    record_denied(ip)
+    assert count() == 1

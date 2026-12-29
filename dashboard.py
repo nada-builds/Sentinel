@@ -2,6 +2,7 @@ from html import escape
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
+from detection import record_denied
 from models import engine, Application, ApplicationAccess, Event, Incident
 
 router = APIRouter()
@@ -16,13 +17,11 @@ def dashboard(request: Request):
         if not demo:
             demo = Application(name="demo")
             db.add(demo)
-            db.flush()
+            db.commit()
         admin = db.query(ApplicationAccess).filter_by(
             user_id=user_id, application_id=demo.id, role="admin").first()
         if not admin:
-            db.add(Event(application_id=demo.id, event_type="access_denied",
-                         source_ip=request.client.host))
-            db.commit()
+            record_denied(request.client.host)
             raise HTTPException(403, "Admins only")
         events = db.query(Event).filter_by(application_id=demo.id).order_by(Event.id.desc()).limit(50)
         incidents = db.query(Incident).filter_by(application_id=demo.id).order_by(Incident.id.desc())
