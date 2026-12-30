@@ -39,3 +39,10 @@ from fastapi.responses import FileResponse
 @app.get("/app")
 def front_page():
     return FileResponse("index.html")
+
+from volume import record_request
+
+@app.middleware("http")
+async def count_requests(request, call_next):
+    record_request(request.client.host)
+    return await call_next(request)
