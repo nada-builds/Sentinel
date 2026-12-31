@@ -46,3 +46,6 @@ from volume import record_request
 async def count_requests(request, call_next):
     record_request(request.client.host)
     return await call_next(request)
+
+from ingest import router as ingest_router
+app.include_router(ingest_router)

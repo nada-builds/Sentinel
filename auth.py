@@ -1,13 +1,16 @@
+from limiter import check, failed
 from detection import record_failure
 import hashlib, hmac, os
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from sqlalchemy.orm import Session
 from models import engine, User
 
 router = APIRouter()
 
 class Credentials(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     email: str
     password: str = Field(min_length=8)
 
@@ -27,6 +30,8 @@ def register(data: Credentials):
 
 @router.post("/login")
 def login(data: Credentials, request: Request):
+    who = (request.client.host, data.email)
+    check(who)
     with Session(engine) as db:
         user = db.query(User).filter_by(email=data.email).first()
         if user:
@@ -36,6 +41,7 @@ def login(data: Credentials, request: Request):
                 request.session["user_id"] = user.id
                 return {"message": "Logged in"}
     record_failure(request.client.host)
+    failed(who)
     raise HTTPException(401, "Wrong email or password")
 
 @router.post("/logout")

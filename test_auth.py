@@ -12,3 +12,14 @@ def test_register_login_and_wrong_password():
     assert client.post("/register", json=good).status_code == 409
     assert client.post("/login", json=good).status_code == 200
     assert client.post("/login", json=bad).status_code == 401
+
+def test_registration_rejects_admin_role():
+    user = {
+        "email": f"{uuid4()}@example.com",
+        "password": "testpass123",
+        "role": "admin"
+    }
+
+    response = client.post("/register", json=user)
+
+    assert response.status_code == 422
