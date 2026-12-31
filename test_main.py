@@ -3,10 +3,6 @@ from main import app
 
 client = TestClient(app)
 
-def test_valid_name():
-    response = client.post("/users", json={"name": "ahmed"})
-    assert response.status_code == 200
-
-def test_number_as_name():
-    response = client.post("/users", json={"name": 123})
-    assert response.status_code == 422
+def test_home_works_and_old_users_route_is_gone():
+    assert client.get("/").status_code == 200
+    assert client.get("/users").status_code == 404
